@@ -12,6 +12,7 @@ Provides:
 """
 
 from __future__ import annotations
+from ..yaml_utils import yaml_safe_load
 
 import re
 import shutil
@@ -912,7 +913,7 @@ class TomlIntegration(IntegrationBase):
         if not frontmatter_text:
             return ""
         try:
-            frontmatter = yaml.safe_load(frontmatter_text) or {}
+            frontmatter = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return ""
 
@@ -1113,7 +1114,7 @@ class YamlIntegration(IntegrationBase):
 
         frontmatter_text = "".join(lines[1:frontmatter_end])
         try:
-            fm = yaml.safe_load(frontmatter_text) or {}
+            fm = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return {}
 
@@ -1385,7 +1386,7 @@ class SkillsIntegration(IntegrationBase):
                 parts = raw.split("---", 2)
                 if len(parts) >= 3:
                     try:
-                        fm = yaml.safe_load(parts[1])
+                        fm = yaml_safe_load(parts[1])
                         if isinstance(fm, dict):
                             frontmatter = fm
                     except yaml.YAMLError:

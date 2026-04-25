@@ -14,6 +14,7 @@ import platform
 import re
 from copy import deepcopy
 import yaml
+from .yaml_utils import yaml_safe_load
 
 
 def _build_agent_configs() -> dict[str, Any]:
@@ -80,7 +81,7 @@ class CommandRegistrar:
         body = content[end_marker + 3 :].strip()
 
         try:
-            frontmatter = yaml.safe_load(frontmatter_str) or {}
+            frontmatter = yaml_safe_load(frontmatter_str) or {}
         except yaml.YAMLError:
             frontmatter = {}
 
