@@ -8,8 +8,9 @@ The engine is the orchestrator that:
 - Handles control flow (branching, loops, fan-out/fan-in)
 """
 
-from __future__ import annotations
 
+from __future__ import annotations
+from ..yaml_utils import yaml_safe_load
 import json
 import re
 import uuid
@@ -61,7 +62,7 @@ class WorkflowDefinition:
     def from_yaml(cls, path: Path) -> WorkflowDefinition:
         """Load a workflow definition from a YAML file."""
         with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+            data = yaml_safe_load(f)
         if not isinstance(data, dict):
             msg = f"Workflow YAML must be a mapping, got {type(data).__name__}."
             raise ValueError(msg)
@@ -70,7 +71,7 @@ class WorkflowDefinition:
     @classmethod
     def from_string(cls, content: str) -> WorkflowDefinition:
         """Load a workflow definition from a YAML string."""
-        data = yaml.safe_load(content)
+        data = yaml_safe_load(content)
         if not isinstance(data, dict):
             msg = f"Workflow YAML must be a mapping, got {type(data).__name__}."
             raise ValueError(msg)

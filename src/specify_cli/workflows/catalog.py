@@ -7,8 +7,9 @@ Mirrors the existing extension/preset catalog pattern with:
 - Search across all configured catalog sources
 """
 
-from __future__ import annotations
 
+from __future__ import annotations
+from ..yaml_utils import yaml_safe_load
 import hashlib
 import json
 import os
@@ -177,7 +178,7 @@ class WorkflowCatalog:
         if not config_path.exists():
             return None
         try:
-            data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            data = yaml_safe_load(config_path.read_text(encoding="utf-8")) or {}
         except (yaml.YAMLError, OSError, UnicodeError) as exc:
             raise WorkflowValidationError(
                 f"Failed to read catalog config {config_path}: {exc}"
@@ -468,7 +469,7 @@ class WorkflowCatalog:
 
         data: dict[str, Any] = {"catalogs": []}
         if config_path.exists():
-            raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+            raw = yaml_safe_load(config_path.read_text(encoding="utf-8"))
             if not isinstance(raw, dict):
                 raise WorkflowValidationError(
                     "Catalog config file is corrupted (expected a mapping)."
@@ -513,7 +514,7 @@ class WorkflowCatalog:
         if not config_path.exists():
             raise WorkflowValidationError("No catalog config file found.")
 
-        data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+        data = yaml_safe_load(config_path.read_text(encoding="utf-8")) or {}
         if not isinstance(data, dict):
             raise WorkflowValidationError(
                 "Catalog config file is corrupted (expected a mapping)."

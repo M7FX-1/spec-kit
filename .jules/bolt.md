@@ -1,0 +1,3 @@
+## 2024-04-27 - Fast YAML parsing
+**Learning:** Python's default `yaml.safe_load` is slow, but using `yaml.load(..., Loader=yaml.CSafeLoader)` offers a massive speedup when parsing YAML files (5x-10x). However, prepending imports using generic text replacement tools like `sed` can accidentally push down shebang lines (`#!`), PEP 723 inline script metadata (`# /// script`), or file docstrings, causing tools like `uv` or OS executors to break. Also, `from __future__ import annotations` must be the first line of code.
+**Action:** When doing file replacements that touch imports in Python, always parse the file structurally to place imports after docstrings, shebangs, and script blocks. Never blindly insert at the top.

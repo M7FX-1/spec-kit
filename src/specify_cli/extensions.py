@@ -6,6 +6,8 @@ Extensions are modular packages that add commands and functionality to spec-kit
 without bloating the core framework.
 """
 
+from __future__ import annotations
+from .yaml_utils import yaml_safe_load
 import json
 import hashlib
 import os
@@ -140,7 +142,7 @@ class ExtensionManifest:
         """Load YAML file safely."""
         try:
             with open(path, 'r') as f:
-                data = yaml.safe_load(f)
+                data = yaml_safe_load(f)
         except yaml.YAMLError as e:
             raise ValidationError(f"Invalid YAML in {path}: {e}")
         except FileNotFoundError:
@@ -1010,7 +1012,7 @@ class ExtensionManager:
                     if raw.startswith("---"):
                         parts = raw.split("---", 2)
                         if len(parts) >= 3:
-                            fm = _yaml.safe_load(parts[1]) or {}
+                            fm = yaml_safe_load(parts[1]) or {}
                             source = (
                                 fm.get("metadata", {}).get("source", "")
                                 if isinstance(fm, dict)
@@ -1061,7 +1063,7 @@ class ExtensionManager:
                         if raw.startswith("---"):
                             parts = raw.split("---", 2)
                             if len(parts) >= 3:
-                                fm = _yaml.safe_load(parts[1]) or {}
+                                fm = yaml_safe_load(parts[1]) or {}
                                 source = (
                                     fm.get("metadata", {}).get("source", "")
                                     if isinstance(fm, dict)
@@ -1557,7 +1559,7 @@ class ExtensionCatalog:
         if not config_path.exists():
             return None
         try:
-            data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            data = yaml_safe_load(config_path.read_text(encoding="utf-8")) or {}
         except (yaml.YAMLError, OSError, UnicodeError) as e:
             raise ValidationError(
                 f"Failed to read catalog config {config_path}: {e}"
@@ -2057,7 +2059,7 @@ class ConfigManager:
             return {}
 
         try:
-            return yaml.safe_load(file_path.read_text(encoding="utf-8")) or {}
+            return yaml_safe_load(file_path.read_text(encoding="utf-8")) or {}
         except (yaml.YAMLError, OSError, UnicodeError):
             return {}
 
@@ -2301,7 +2303,7 @@ class HookExecutor:
             }
 
         try:
-            return yaml.safe_load(self.config_file.read_text(encoding="utf-8")) or {}
+            return yaml_safe_load(self.config_file.read_text(encoding="utf-8")) or {}
         except (yaml.YAMLError, OSError, UnicodeError):
             return {
                 "installed": [],
