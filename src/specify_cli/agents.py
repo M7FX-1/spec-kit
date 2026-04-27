@@ -6,6 +6,8 @@ Used by both the extension system and the preset system to write
 command files into agent-specific directories in the correct format.
 """
 
+from __future__ import annotations
+from .yaml_utils import yaml_safe_load
 import os
 from pathlib import Path
 from typing import Dict, List, Any, Optional
@@ -80,7 +82,7 @@ class CommandRegistrar:
         body = content[end_marker + 3 :].strip()
 
         try:
-            frontmatter = yaml.safe_load(frontmatter_str) or {}
+            frontmatter = yaml_safe_load(frontmatter_str) or {}
         except yaml.YAMLError:
             frontmatter = {}
 

@@ -7,6 +7,8 @@ Presets are self-contained, versioned collections of templates
 customize the Spec-Driven Development workflow.
 """
 
+from __future__ import annotations
+from .yaml_utils import yaml_safe_load
 import copy
 import json
 import hashlib
@@ -137,7 +139,7 @@ class PresetManifest:
         """Load YAML file safely."""
         try:
             with open(path, 'r') as f:
-                return yaml.safe_load(f) or {}
+                return yaml_safe_load(f) or {}
         except yaml.YAMLError as e:
             raise PresetValidationError(f"Invalid YAML in {path}: {e}")
         except FileNotFoundError:
@@ -1848,7 +1850,7 @@ class PresetCatalog:
         if not config_path.exists():
             return None
         try:
-            data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            data = yaml_safe_load(config_path.read_text(encoding="utf-8")) or {}
         except (yaml.YAMLError, OSError, UnicodeError) as e:
             raise PresetValidationError(
                 f"Failed to read catalog config {config_path}: {e}"
@@ -2753,7 +2755,7 @@ class PresetResolver:
                                         break
                                 if fence_end > 0:
                                     fm_text = "".join(lines[1:fence_end])
-                                    fm_data = yaml.safe_load(fm_text)
+                                    fm_data = yaml_safe_load(fm_text)
                                     if isinstance(fm_data, dict):
                                         fm_strategy = fm_data.get("strategy")
                                         if isinstance(fm_strategy, str) and fm_strategy.lower() in VALID_PRESET_STRATEGIES:
@@ -3042,7 +3044,7 @@ class PresetResolver:
                 else:
                     yaml_lines = []
                 try:
-                    return yaml.safe_load("\n".join(yaml_lines)) or {}
+                    return yaml_safe_load("\n".join(yaml_lines)) or {}
                 except yaml.YAMLError:
                     return {}
 
