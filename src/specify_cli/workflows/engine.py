@@ -9,6 +9,7 @@ The engine is the orchestrator that:
 """
 
 from __future__ import annotations
+from specify_cli.yaml_utils import yaml_dump, yaml_safe_dump, yaml_safe_load
 
 import json
 import re
@@ -61,7 +62,7 @@ class WorkflowDefinition:
     def from_yaml(cls, path: Path) -> WorkflowDefinition:
         """Load a workflow definition from a YAML file."""
         with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+            data = yaml_safe_load(f)
         if not isinstance(data, dict):
             msg = f"Workflow YAML must be a mapping, got {type(data).__name__}."
             raise ValueError(msg)
@@ -70,7 +71,7 @@ class WorkflowDefinition:
     @classmethod
     def from_string(cls, content: str) -> WorkflowDefinition:
         """Load a workflow definition from a YAML string."""
-        data = yaml.safe_load(content)
+        data = yaml_safe_load(content)
         if not isinstance(data, dict):
             msg = f"Workflow YAML must be a mapping, got {type(data).__name__}."
             raise ValueError(msg)
@@ -414,7 +415,7 @@ class WorkflowEngine:
         workflow_copy = run_dir / "workflow.yml"
         import yaml
         with open(workflow_copy, "w", encoding="utf-8") as f:
-            yaml.safe_dump(definition.data, f, sort_keys=False)
+            yaml_safe_dump(definition.data, f, sort_keys=False)
 
         # Resolve inputs
         resolved_inputs = self._resolve_inputs(definition, inputs or {})
