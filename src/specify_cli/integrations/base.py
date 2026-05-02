@@ -907,12 +907,12 @@ class TomlIntegration(IntegrationBase):
         raw text.
         """
         import yaml
-
+        from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
         frontmatter_text, _ = TomlIntegration._split_frontmatter(content)
         if not frontmatter_text:
             return ""
         try:
-            frontmatter = yaml.safe_load(frontmatter_text) or {}
+            frontmatter = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return ""
 
@@ -1093,8 +1093,7 @@ class YamlIntegration(IntegrationBase):
     @staticmethod
     def _extract_frontmatter(content: str) -> dict[str, Any]:
         """Extract frontmatter as a dict from YAML frontmatter block."""
-        import yaml
-
+        from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
         if not content.startswith("---"):
             return {}
 
@@ -1113,7 +1112,7 @@ class YamlIntegration(IntegrationBase):
 
         frontmatter_text = "".join(lines[1:frontmatter_end])
         try:
-            fm = yaml.safe_load(frontmatter_text) or {}
+            fm = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return {}
 
@@ -1159,11 +1158,10 @@ class YamlIntegration(IntegrationBase):
         """Render a YAML recipe file from title, description, and body.
 
         Produces a Goose-compatible recipe with a literal block scalar
-        for the prompt content.  Uses ``yaml.safe_dump()`` for the
+        for the prompt content.  Uses ``yaml_safe_dump()`` for the
         header fields to ensure proper escaping.
         """
-        import yaml
-
+        from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
         header = {
             "version": "1.0.0",
             "title": title,
@@ -1173,7 +1171,7 @@ class YamlIntegration(IntegrationBase):
             "activities": ["Spec-Driven Development"],
         }
 
-        header_yaml = yaml.safe_dump(
+        header_yaml = yaml_safe_dump(
             header,
             sort_keys=False,
             allow_unicode=True,
@@ -1342,8 +1340,7 @@ class SkillsIntegration(IntegrationBase):
         template.  Each SKILL.md has normalised frontmatter containing
         ``name``, ``description``, ``compatibility``, and ``metadata``.
         """
-        import yaml
-
+        from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
         templates = self.list_command_templates()
         if not templates:
             return []
@@ -1385,7 +1382,7 @@ class SkillsIntegration(IntegrationBase):
                 parts = raw.split("---", 2)
                 if len(parts) >= 3:
                     try:
-                        fm = yaml.safe_load(parts[1])
+                        fm = yaml_safe_load(parts[1])
                         if isinstance(fm, dict):
                             frontmatter = fm
                     except yaml.YAMLError:
