@@ -9,6 +9,7 @@ Tests cover:
 - Catalog stack (multi-catalog support)
 """
 
+from specify_cli.yaml_utils import yaml_safe_load
 import pytest
 import json
 import platform
@@ -3440,7 +3441,6 @@ class TestExtensionUpdateCLI:
         from typer.testing import CliRunner
         from unittest.mock import patch
         from specify_cli import app
-        import yaml
 
         runner = CliRunner()
         project_dir = tmp_path / "project"
@@ -3453,7 +3453,7 @@ class TestExtensionUpdateCLI:
         manager.install_from_directory(v1_dir, "0.1.0")
 
         backup_registry_entry = manager.registry.get("test-ext")
-        hooks_before = yaml.safe_load((project_dir / ".specify" / "extensions.yml").read_text())
+        hooks_before = yaml_safe_load((project_dir / ".specify" / "extensions.yml").read_text())
 
         registered_commands = backup_registry_entry.get("registered_commands", {})
         command_files = []
@@ -3492,7 +3492,7 @@ class TestExtensionUpdateCLI:
         restored_entry = ExtensionManager(project_dir).registry.get("test-ext")
         assert restored_entry == backup_registry_entry
 
-        hooks_after = yaml.safe_load((project_dir / ".specify" / "extensions.yml").read_text())
+        hooks_after = yaml_safe_load((project_dir / ".specify" / "extensions.yml").read_text())
         assert hooks_after == hooks_before
 
         for cmd_file in command_files:

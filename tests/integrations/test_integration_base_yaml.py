@@ -8,9 +8,9 @@ Mirrors ``TomlIntegrationTests`` closely — same test structure,
 adapted for YAML recipe output format.
 """
 
+from specify_cli.yaml_utils import yaml_safe_load
 import os
 
-import yaml
 
 from specify_cli.integrations import INTEGRATION_REGISTRY, get_integration
 from specify_cli.integrations.base import YamlIntegration
@@ -153,7 +153,7 @@ class YamlIntegrationTests:
             lines = content.split("\n")
             yaml_lines = [l for l in lines if not l.startswith("# Source:")]
             try:
-                parsed = yaml.safe_load("\n".join(yaml_lines))
+                parsed = yaml_safe_load("\n".join(yaml_lines))
             except Exception as exc:
                 raise AssertionError(f"{f.name} is not valid YAML: {exc}") from exc
             assert "prompt" in parsed, f"{f.name} parsed YAML has no 'prompt' key"
@@ -183,7 +183,7 @@ class YamlIntegrationTests:
         # Strip source comment for parsing
         lines = content.split("\n")
         yaml_lines = [l for l in lines if not l.startswith("# Source:")]
-        parsed = yaml.safe_load("\n".join(yaml_lines))
+        parsed = yaml_safe_load("\n".join(yaml_lines))
 
         assert "description:" not in parsed["prompt"]
         assert "scripts:" not in parsed["prompt"]
