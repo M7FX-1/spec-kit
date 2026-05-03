@@ -1,0 +1,3 @@
+## 2025-05-03 - [Fast YAML C-Extensions]
+**Learning:** Python's `yaml` module defaults to slow, pure-Python loaders and dumpers (`yaml.SafeLoader`, `yaml.SafeDumper`). For projects with heavy YAML parsing/serialization (like configuration, workflows, or templates), using C-based extensions (`CSafeLoader`, `CSafeDumper`) can yield massive performance improvements.
+**Action:** Replace direct calls to `yaml.safe_load` and `yaml.safe_dump` with custom wrappers that preferentially try importing `CSafeLoader` and `CSafeDumper`. I have created these in `src/specify_cli/yaml_utils.py` and am proceeding to adopt them across the codebase to ensure optimal YAML operations.

@@ -12,6 +12,7 @@ Covers:
 
 from __future__ import annotations
 
+from specify_cli.yaml_utils import yaml_safe_load
 import json
 import shutil
 import tempfile
@@ -1704,7 +1705,7 @@ class TestWorkflowCatalog:
 
         config_path = project_dir / ".specify" / "workflow-catalogs.yml"
         assert config_path.exists()
-        data = yaml.safe_load(config_path.read_text())
+        data = yaml_safe_load(config_path.read_text())
         assert len(data["catalogs"]) == 1
         assert data["catalogs"][0]["url"] == "https://example.com/new-catalog.json"
 
@@ -1728,7 +1729,7 @@ class TestWorkflowCatalog:
         assert removed == "first"
 
         config_path = project_dir / ".specify" / "workflow-catalogs.yml"
-        data = yaml.safe_load(config_path.read_text())
+        data = yaml_safe_load(config_path.read_text())
         assert len(data["catalogs"]) == 1
 
     def test_remove_catalog_invalid_index(self, project_dir):

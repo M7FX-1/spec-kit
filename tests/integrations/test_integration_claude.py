@@ -1,5 +1,6 @@
 """Tests for ClaudeIntegration."""
 
+from specify_cli.yaml_utils import yaml_safe_load
 import codecs
 import json
 import os
@@ -57,7 +58,7 @@ class TestClaudeIntegration:
         assert "__AGENT__" not in content
 
         parts = content.split("---", 2)
-        parsed = yaml.safe_load(parts[1])
+        parsed = yaml_safe_load(parts[1])
         assert parsed["name"] == "speckit-plan"
         assert parsed["user-invocable"] is True
         assert parsed["disable-model-invocation"] is False
@@ -454,7 +455,7 @@ class TestClaudeDisableModelInvocation:
         for f in skill_files:
             content = f.read_text(encoding="utf-8")
             parts = content.split("---", 2)
-            parsed = yaml.safe_load(parts[1])
+            parsed = yaml_safe_load(parts[1])
             assert parsed["disable-model-invocation"] is False, (
                 f"{f.parent.name}: expected disable-model-invocation: false"
             )

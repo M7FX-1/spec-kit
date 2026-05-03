@@ -1,9 +1,9 @@
 """Tests for --integration flag on specify init (CLI-level)."""
 
+from specify_cli.yaml_utils import yaml_safe_load
 import json
 import os
 
-import yaml
 
 from tests.conftest import strip_ansi
 
@@ -417,7 +417,7 @@ class TestGitExtensionAutoInstall:
         # Hooks should be registered
         extensions_yml = project / ".specify" / "extensions.yml"
         assert extensions_yml.exists(), "extensions.yml not created"
-        hooks_data = yaml.safe_load(extensions_yml.read_text(encoding="utf-8"))
+        hooks_data = yaml_safe_load(extensions_yml.read_text(encoding="utf-8"))
         assert "hooks" in hooks_data
         assert "before_specify" in hooks_data["hooks"]
         assert "before_constitution" in hooks_data["hooks"]

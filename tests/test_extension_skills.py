@@ -10,6 +10,7 @@ Tests cover:
 - Registry metadata includes registered_skills
 """
 
+from specify_cli.yaml_utils import yaml_safe_load
 import json
 import pytest
 import tempfile
@@ -18,9 +19,7 @@ import yaml
 from pathlib import Path
 
 from specify_cli.extensions import (
-    ExtensionManifest,
     ExtensionManager,
-    ExtensionError,
 )
 
 
@@ -265,7 +264,7 @@ class TestExtensionSkillRegistration:
         assert content.startswith("---\n")
         parts = content.split("---", 2)
         assert len(parts) >= 3
-        parsed = yaml.safe_load(parts[1])
+        parsed = yaml_safe_load(parts[1])
         assert isinstance(parsed, dict)
         assert parsed["name"] == "speckit-test-ext-hello"
         assert "description" in parsed
