@@ -6,6 +6,7 @@ import os
 from unittest.mock import patch
 
 import yaml
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 
 from specify_cli.integrations import INTEGRATION_REGISTRY, get_integration
 from specify_cli.integrations.base import IntegrationBase
@@ -57,7 +58,7 @@ class TestClaudeIntegration:
         assert "__AGENT__" not in content
 
         parts = content.split("---", 2)
-        parsed = yaml.safe_load(parts[1])
+        parsed = yaml_safe_load(parts[1])
         assert parsed["name"] == "speckit-plan"
         assert parsed["user-invocable"] is True
         assert parsed["disable-model-invocation"] is False
@@ -308,7 +309,7 @@ class TestClaudeIntegration:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -454,7 +455,7 @@ class TestClaudeDisableModelInvocation:
         for f in skill_files:
             content = f.read_text(encoding="utf-8")
             parts = content.split("---", 2)
-            parsed = yaml.safe_load(parts[1])
+            parsed = yaml_safe_load(parts[1])
             assert parsed["disable-model-invocation"] is False, (
                 f"{f.parent.name}: expected disable-model-invocation: false"
             )

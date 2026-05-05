@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 
 
 # ---------------------------------------------------------------------------
@@ -1668,7 +1669,7 @@ class TestWorkflowCatalog:
         from specify_cli.workflows.catalog import WorkflowCatalog
 
         config_path = project_dir / ".specify" / "workflow-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [{
                 "name": "custom",
                 "url": "https://example.com/wf-catalog.json",
@@ -1704,7 +1705,7 @@ class TestWorkflowCatalog:
 
         config_path = project_dir / ".specify" / "workflow-catalogs.yml"
         assert config_path.exists()
-        data = yaml.safe_load(config_path.read_text())
+        data = yaml_safe_load(config_path.read_text())
         assert len(data["catalogs"]) == 1
         assert data["catalogs"][0]["url"] == "https://example.com/new-catalog.json"
 
@@ -1728,7 +1729,7 @@ class TestWorkflowCatalog:
         assert removed == "first"
 
         config_path = project_dir / ".specify" / "workflow-catalogs.yml"
-        data = yaml.safe_load(config_path.read_text())
+        data = yaml_safe_load(config_path.read_text())
         assert len(data["catalogs"]) == 1
 
     def test_remove_catalog_invalid_index(self, project_dir):

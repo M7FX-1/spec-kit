@@ -9,6 +9,7 @@ Tests cover:
 - Catalog stack (multi-catalog support)
 """
 
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 import pytest
 import json
 import platform
@@ -94,7 +95,7 @@ def extension_dir(temp_dir, valid_manifest_data):
     import yaml
     manifest_path = ext_dir / "extension.yml"
     with open(manifest_path, 'w') as f:
-        yaml.dump(valid_manifest_data, f)
+        yaml_dump(valid_manifest_data, f)
 
     # Create commands directory
     commands_dir = ext_dir / "commands"
@@ -212,7 +213,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump({"schema_version": "1.0"}, f)  # Missing 'extension'
+            yaml_dump({"schema_version": "1.0"}, f)  # Missing 'extension'
 
         with pytest.raises(ValidationError, match="Missing required field"):
             ExtensionManifest(manifest_path)
@@ -233,7 +234,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid extension ID"):
             ExtensionManifest(manifest_path)
@@ -246,7 +247,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid version"):
             ExtensionManifest(manifest_path)
@@ -259,7 +260,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid command name"):
             ExtensionManifest(manifest_path)
@@ -272,7 +273,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         manifest = ExtensionManifest(manifest_path)
 
@@ -291,7 +292,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         manifest = ExtensionManifest(manifest_path)
 
@@ -309,7 +310,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid command name"):
             ExtensionManifest(manifest_path)
@@ -322,7 +323,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         manifest = ExtensionManifest(manifest_path)
 
@@ -335,7 +336,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         manifest = ExtensionManifest(manifest_path)
 
@@ -350,7 +351,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="must provide at least one command or hook"):
             ExtensionManifest(manifest_path)
@@ -370,7 +371,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         manifest = ExtensionManifest(manifest_path)
         assert manifest.id == valid_manifest_data["extension"]["id"]
@@ -385,7 +386,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid provides.commands"):
             ExtensionManifest(manifest_path)
@@ -398,7 +399,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid hooks"):
             ExtensionManifest(manifest_path)
@@ -411,7 +412,7 @@ class TestExtensionManifest:
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         with pytest.raises(ValidationError, match="Invalid hook 'after_tasks'"):
             ExtensionManifest(manifest_path)
@@ -778,7 +779,7 @@ class TestExtensionManager:
             },
         }
 
-        (ext_dir / "extension.yml").write_text(yaml.dump(manifest_data))
+        (ext_dir / "extension.yml").write_text(yaml_dump(manifest_data))
         (ext_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\n\nBody")
 
         manager = ExtensionManager(project_dir)
@@ -813,7 +814,7 @@ class TestExtensionManager:
             },
         }
 
-        (ext_dir / "extension.yml").write_text(yaml.dump(manifest_data))
+        (ext_dir / "extension.yml").write_text(yaml_dump(manifest_data))
         (ext_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\n\nBody")
 
         manager = ExtensionManager(project_dir)
@@ -850,7 +851,7 @@ class TestExtensionManager:
             },
         }
 
-        (ext_dir / "extension.yml").write_text(yaml.dump(manifest_data))
+        (ext_dir / "extension.yml").write_text(yaml_dump(manifest_data))
         (ext_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\n\nBody")
 
         manager = ExtensionManager(project_dir)
@@ -883,7 +884,7 @@ class TestExtensionManager:
                 ]
             },
         }
-        (first_dir / "extension.yml").write_text(yaml.dump(first_manifest))
+        (first_dir / "extension.yml").write_text(yaml_dump(first_manifest))
         (first_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\n\nBody")
         installed_ext_dir = project_dir / ".specify" / "extensions" / "ext-one"
         installed_ext_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -910,7 +911,7 @@ class TestExtensionManager:
                 ]
             },
         }
-        (second_dir / "extension.yml").write_text(yaml.dump(second_manifest))
+        (second_dir / "extension.yml").write_text(yaml_dump(second_manifest))
         (second_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\n\nBody")
 
         manager = ExtensionManager(project_dir)
@@ -1238,7 +1239,7 @@ $ARGUMENTS
         }
 
         with open(ext_dir / "extension.yml", 'w') as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands").mkdir()
         (ext_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\n\nTest")
@@ -1334,7 +1335,7 @@ $ARGUMENTS
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands" / "plan.md").write_text(
             """---
@@ -1407,7 +1408,7 @@ Agent __AGENT__
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands" / "run.md").write_text(
             "---\n"
@@ -1470,7 +1471,7 @@ Agent __AGENT__
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands" / "cmd.md").write_text("---\ndescription: Alias skill\n---\n\nBody\n")
 
@@ -1518,7 +1519,7 @@ Agent __AGENT__
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands" / "plan.md").write_text(
             """---
@@ -1579,7 +1580,7 @@ Run {SCRIPT}
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands" / "plan.md").write_text(
             """---
@@ -1637,7 +1638,7 @@ Run {SCRIPT}
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands" / "plan.md").write_text(
             """---
@@ -1741,7 +1742,7 @@ Run {SCRIPT}
         }
 
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         (ext_dir / "commands").mkdir()
         (ext_dir / "commands" / "cmd.md").write_text(
@@ -1808,7 +1809,7 @@ Run {SCRIPT}
             },
         }
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
         (ext_dir / "commands" / "run.md").write_text("---\ndescription: Run\n---\n\nBody")
 
         skills_dir = project_dir / ".agents" / "skills"
@@ -1958,7 +1959,7 @@ class TestIntegration:
             }
 
             with open(ext_dir / "extension.yml", 'w') as f:
-                yaml.dump(manifest_data, f)
+                yaml_dump(manifest_data, f)
 
             (ext_dir / "commands").mkdir()
             (ext_dir / "commands" / "cmd.md").write_text("---\ndescription: Test\n---\nTest")
@@ -2818,7 +2819,7 @@ class TestExtensionIgnore:
 
         # Write manifest
         with open(ext_dir / "extension.yml", "w") as f:
-            yaml.dump(valid_manifest_data, f)
+            yaml_dump(valid_manifest_data, f)
 
         # Create commands directory with a command file
         commands_dir = ext_dir / "commands"
@@ -3358,7 +3359,7 @@ class TestExtensionUpdateCLI:
             },
         }
 
-        (ext_dir / "extension.yml").write_text(yaml.dump(manifest, sort_keys=False))
+        (ext_dir / "extension.yml").write_text(yaml_dump(manifest, sort_keys=False))
         commands_dir = ext_dir / "commands"
         commands_dir.mkdir(exist_ok=True)
         (commands_dir / "hello.md").write_text("---\ndescription: Test\n---\n\n$ARGUMENTS\n")
@@ -3385,7 +3386,7 @@ class TestExtensionUpdateCLI:
         }
 
         with zipfile.ZipFile(zip_path, "w") as zf:
-            zf.writestr("extension.yml", yaml.dump(manifest, sort_keys=False))
+            zf.writestr("extension.yml", yaml_dump(manifest, sort_keys=False))
 
     def test_update_success_preserves_installed_at(self, tmp_path):
         """Successful update should keep original installed_at and apply new version."""
@@ -3453,7 +3454,7 @@ class TestExtensionUpdateCLI:
         manager.install_from_directory(v1_dir, "0.1.0")
 
         backup_registry_entry = manager.registry.get("test-ext")
-        hooks_before = yaml.safe_load((project_dir / ".specify" / "extensions.yml").read_text())
+        hooks_before = yaml_safe_load((project_dir / ".specify" / "extensions.yml").read_text())
 
         registered_commands = backup_registry_entry.get("registered_commands", {})
         command_files = []
@@ -3492,7 +3493,7 @@ class TestExtensionUpdateCLI:
         restored_entry = ExtensionManager(project_dir).registry.get("test-ext")
         assert restored_entry == backup_registry_entry
 
-        hooks_after = yaml.safe_load((project_dir / ".specify" / "extensions.yml").read_text())
+        hooks_after = yaml_safe_load((project_dir / ".specify" / "extensions.yml").read_text())
         assert hooks_after == hooks_before
 
         for cmd_file in command_files:
