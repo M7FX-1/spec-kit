@@ -4,6 +4,7 @@ import json
 import os
 
 import yaml
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 
 from specify_cli.integrations import get_integration
 from specify_cli.integrations.manifest import IntegrationManifest
@@ -379,7 +380,7 @@ class TestCopilotSkillsMode:
             content = f.read_text(encoding="utf-8")
             assert content.startswith("---\n"), f"{f} missing frontmatter"
             parts = content.split("---", 2)
-            fm = yaml.safe_load(parts[1])
+            fm = yaml_safe_load(parts[1])
             assert "name" in fm, f"{f} frontmatter missing 'name'"
             assert "description" in fm, f"{f} frontmatter missing 'description'"
             assert "compatibility" in fm, f"{f} frontmatter missing 'compatibility'"
@@ -424,7 +425,7 @@ class TestCopilotSkillsMode:
         for f in skill_files:
             content = f.read_text(encoding="utf-8")
             parts = content.split("---", 2)
-            fm = yaml.safe_load(parts[1])
+            fm = yaml_safe_load(parts[1])
             assert "mode" in fm, f"{f} frontmatter missing 'mode'"
             # mode should be speckit.<stem>
             skill_dir_name = f.parent.name

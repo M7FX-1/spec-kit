@@ -5,6 +5,7 @@ import os
 
 import pytest
 import yaml
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 
 from specify_cli.integrations.catalog import (
     IntegrationCatalog,
@@ -99,7 +100,7 @@ class TestActiveCatalogs:
         specify = tmp_path / ".specify"
         specify.mkdir()
         cfg = specify / "integration-catalogs.yml"
-        cfg.write_text(yaml.dump({
+        cfg.write_text(yaml_dump({
             "catalogs": [
                 {"url": "https://my.example.com/cat.json", "name": "mine", "priority": 1, "install_allowed": True},
             ]
@@ -113,7 +114,7 @@ class TestActiveCatalogs:
         specify = tmp_path / ".specify"
         specify.mkdir()
         cfg = specify / "integration-catalogs.yml"
-        cfg.write_text(yaml.dump({"catalogs": []}))
+        cfg.write_text(yaml_dump({"catalogs": []}))
         cat = IntegrationCatalog(tmp_path)
         with pytest.raises(IntegrationCatalogError, match="no 'catalogs' entries"):
             cat.get_active_catalogs()
@@ -293,7 +294,7 @@ VALID_DESCRIPTOR = {
 class TestIntegrationDescriptor:
     def _write(self, tmp_path, data):
         p = tmp_path / "integration.yml"
-        p.write_text(yaml.dump(data))
+        p.write_text(yaml_dump(data))
         return p
 
     def test_valid_descriptor(self, tmp_path):

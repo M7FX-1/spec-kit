@@ -1,5 +1,6 @@
 """Tests for GooseIntegration."""
 
+import yaml
 from .test_integration_base_yaml import YamlIntegrationTests
 
 

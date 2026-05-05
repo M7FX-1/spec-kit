@@ -1,5 +1,6 @@
 """Consistency checks for agent configuration across runtime surfaces."""
 
+import yaml
 from pathlib import Path
 
 from specify_cli import AGENT_CONFIG, AI_ASSISTANT_ALIASES, AI_ASSISTANT_HELP

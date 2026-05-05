@@ -19,6 +19,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 import yaml
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 
 from tests.conftest import strip_ansi
 from specify_cli.presets import (
@@ -88,7 +89,7 @@ def pack_dir(temp_dir, valid_pack_data):
     # Write manifest
     manifest_path = p_dir / "preset.yml"
     with open(manifest_path, 'w') as f:
-        yaml.dump(valid_pack_data, f)
+        yaml_dump(valid_pack_data, f)
 
     # Create templates directory
     templates_dir = p_dir / "templates"
@@ -165,7 +166,7 @@ class TestPresetManifest:
         del valid_pack_data["schema_version"]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Missing required field: schema_version"):
             PresetManifest(manifest_path)
 
@@ -174,7 +175,7 @@ class TestPresetManifest:
         valid_pack_data["schema_version"] = "2.0"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Unsupported schema version"):
             PresetManifest(manifest_path)
 
@@ -183,7 +184,7 @@ class TestPresetManifest:
         del valid_pack_data["preset"]["id"]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Missing preset.id"):
             PresetManifest(manifest_path)
 
@@ -192,7 +193,7 @@ class TestPresetManifest:
         valid_pack_data["preset"]["id"] = "Invalid_ID"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid preset ID"):
             PresetManifest(manifest_path)
 
@@ -201,7 +202,7 @@ class TestPresetManifest:
         valid_pack_data["preset"]["version"] = "not-a-version"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid version"):
             PresetManifest(manifest_path)
 
@@ -210,7 +211,7 @@ class TestPresetManifest:
         del valid_pack_data["requires"]["speckit_version"]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Missing requires.speckit_version"):
             PresetManifest(manifest_path)
 
@@ -219,7 +220,7 @@ class TestPresetManifest:
         valid_pack_data["provides"]["templates"] = []
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="must provide at least one template"):
             PresetManifest(manifest_path)
 
@@ -228,7 +229,7 @@ class TestPresetManifest:
         valid_pack_data["provides"]["templates"][0]["type"] = "invalid"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid template type"):
             PresetManifest(manifest_path)
 
@@ -243,7 +244,7 @@ class TestPresetManifest:
         valid_pack_data["provides"]["templates"] = [{"type": "template"}]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="missing 'type', 'name', or 'file'"):
             PresetManifest(manifest_path)
 
@@ -252,7 +253,7 @@ class TestPresetManifest:
         valid_pack_data["provides"]["templates"][0]["name"] = "Invalid Name"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid template name"):
             PresetManifest(manifest_path)
 
@@ -273,7 +274,7 @@ class TestPresetManifest:
         ]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         manifest = PresetManifest(manifest_path)
         assert len(manifest.templates) == 4
 
@@ -572,7 +573,7 @@ class TestPresetManager:
         incompat_dir.mkdir()
         manifest_path = incompat_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         (incompat_dir / "templates").mkdir()
         (incompat_dir / "templates" / "spec-template.md").write_text("test")
 
@@ -790,7 +791,7 @@ class TestPresetResolver:
         data_a = {**valid_pack_data}
         data_a["preset"] = {**valid_pack_data["preset"], "id": "pack-a", "name": "Pack A"}
         with open(pack_a_dir / "preset.yml", 'w') as f:
-            yaml.dump(data_a, f)
+            yaml_dump(data_a, f)
         (pack_a_dir / "templates").mkdir()
         (pack_a_dir / "templates" / "spec-template.md").write_text("# From Pack A\n")
 
@@ -800,7 +801,7 @@ class TestPresetResolver:
         data_b = {**valid_pack_data}
         data_b["preset"] = {**valid_pack_data["preset"], "id": "pack-b", "name": "Pack B"}
         with open(pack_b_dir / "preset.yml", 'w') as f:
-            yaml.dump(data_b, f)
+            yaml_dump(data_b, f)
         (pack_b_dir / "templates").mkdir()
         (pack_b_dir / "templates" / "spec-template.md").write_text("# From Pack B\n")
 
@@ -1515,7 +1516,7 @@ class TestPresetCatalogMultiCatalog:
     def test_project_config_overrides_defaults(self, project_dir):
         """Test that project-level config overrides built-in defaults."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [
                 {
                     "name": "my-catalog",
@@ -1561,7 +1562,7 @@ class TestPresetCatalogMultiCatalog:
     def test_load_catalog_config_not_a_list(self, project_dir):
         """Test that non-list catalogs key raises error."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({"catalogs": "not-a-list"}))
+        config_path.write_text(yaml_dump({"catalogs": "not-a-list"}))
 
         catalog = PresetCatalog(project_dir)
         with pytest.raises(PresetValidationError, match="must be a list"):
@@ -1570,7 +1571,7 @@ class TestPresetCatalogMultiCatalog:
     def test_load_catalog_config_invalid_entry(self, project_dir):
         """Test that non-dict entry raises error."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({"catalogs": ["not-a-dict"]}))
+        config_path.write_text(yaml_dump({"catalogs": ["not-a-dict"]}))
 
         catalog = PresetCatalog(project_dir)
         with pytest.raises(PresetValidationError, match="expected a mapping"):
@@ -1579,7 +1580,7 @@ class TestPresetCatalogMultiCatalog:
     def test_load_catalog_config_http_url_rejected(self, project_dir):
         """Test that HTTP URLs are rejected."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [
                 {
                     "name": "bad",
@@ -1596,7 +1597,7 @@ class TestPresetCatalogMultiCatalog:
     def test_load_catalog_config_priority_sorting(self, project_dir):
         """Test that catalogs are sorted by priority."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [
                 {
                     "name": "low-priority",
@@ -1623,7 +1624,7 @@ class TestPresetCatalogMultiCatalog:
     def test_load_catalog_config_invalid_priority(self, project_dir):
         """Test that invalid priority raises error."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [
                 {
                     "name": "bad",
@@ -1640,7 +1641,7 @@ class TestPresetCatalogMultiCatalog:
     def test_load_catalog_config_install_allowed_string(self, project_dir):
         """Test that install_allowed accepts string values."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [
                 {
                     "name": "test",
@@ -1659,7 +1660,7 @@ class TestPresetCatalogMultiCatalog:
     def test_get_catalog_url_uses_highest_priority(self, project_dir):
         """Test that get_catalog_url returns URL of highest priority catalog."""
         config_path = project_dir / ".specify" / "preset-catalogs.yml"
-        config_path.write_text(yaml.dump({
+        config_path.write_text(yaml_dump({
             "catalogs": [
                 {
                     "name": "secondary",
@@ -1943,7 +1944,7 @@ class TestSelfTestPreset:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -1987,7 +1988,7 @@ class TestSelfTestPreset:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -2235,7 +2236,7 @@ class TestPresetSkills:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -2287,7 +2288,7 @@ class TestPresetSkills:
             },
         }
         with open(extension_dir / "extension.yml", "w") as f:
-            yaml.dump(extension_manifest, f)
+            yaml_dump(extension_manifest, f)
 
         preset_dir = temp_dir / "ext-skill-restore"
         preset_dir.mkdir()
@@ -2315,7 +2316,7 @@ class TestPresetSkills:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(preset_manifest, f)
+            yaml_dump(preset_manifest, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -2368,7 +2369,7 @@ class TestPresetSkills:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(preset_manifest, f)
+            yaml_dump(preset_manifest, f)
 
         manager = PresetManager(project_dir)
         installed_preset_dir = manager.presets_dir / "ext-skill-missing-file"
@@ -2466,7 +2467,7 @@ class TestPresetSkills:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -2519,7 +2520,7 @@ class TestPresetSkills:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -2575,7 +2576,7 @@ class TestPresetSkills:
             },
         }
         with open(preset_dir / "preset.yml", "w") as f:
-            yaml.dump(manifest_data, f)
+            yaml_dump(manifest_data, f)
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -3656,7 +3657,7 @@ def _make_wrap_preset_dir(
         "tags": [],
     }
     import yaml as _yaml
-    (preset_dir / "preset.yml").write_text(_yaml.dump(manifest))
+    (preset_dir / "preset.yml").write_text(yaml_dump(manifest))
     command_path = preset_dir / file_rel
     command_path.parent.mkdir(parents=True, exist_ok=True)
     command_path.write_text(
@@ -3675,7 +3676,7 @@ class TestCompositionStrategyValidation:
         valid_pack_data["provides"]["templates"][0]["strategy"] = "replace"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         (temp_dir / "templates").mkdir(exist_ok=True)
         (temp_dir / "templates" / "spec-template.md").write_text("test")
         manifest = PresetManifest(manifest_path)
@@ -3686,7 +3687,7 @@ class TestCompositionStrategyValidation:
         valid_pack_data["provides"]["templates"][0]["strategy"] = "prepend"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         (temp_dir / "templates").mkdir(exist_ok=True)
         (temp_dir / "templates" / "spec-template.md").write_text("test")
         manifest = PresetManifest(manifest_path)
@@ -3697,7 +3698,7 @@ class TestCompositionStrategyValidation:
         valid_pack_data["provides"]["templates"][0]["strategy"] = "append"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         (temp_dir / "templates").mkdir(exist_ok=True)
         (temp_dir / "templates" / "spec-template.md").write_text("test")
         manifest = PresetManifest(manifest_path)
@@ -3708,7 +3709,7 @@ class TestCompositionStrategyValidation:
         valid_pack_data["provides"]["templates"][0]["strategy"] = "wrap"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         (temp_dir / "templates").mkdir(exist_ok=True)
         (temp_dir / "templates" / "spec-template.md").write_text("test")
         manifest = PresetManifest(manifest_path)
@@ -3727,7 +3728,7 @@ class TestCompositionStrategyValidation:
         valid_pack_data["provides"]["templates"][0]["strategy"] = "merge"
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid strategy"):
             PresetManifest(manifest_path)
 
@@ -3741,7 +3742,7 @@ class TestCompositionStrategyValidation:
         }]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid strategy.*for script"):
             PresetManifest(manifest_path)
 
@@ -3755,7 +3756,7 @@ class TestCompositionStrategyValidation:
         }]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         with pytest.raises(PresetValidationError, match="Invalid strategy.*for script"):
             PresetManifest(manifest_path)
 
@@ -3769,7 +3770,7 @@ class TestCompositionStrategyValidation:
         }]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         manifest = PresetManifest(manifest_path)
         assert manifest.templates[0]["strategy"] == "wrap"
 
@@ -3783,7 +3784,7 @@ class TestCompositionStrategyValidation:
         }]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         manifest = PresetManifest(manifest_path)
         assert manifest.templates[0]["strategy"] == "replace"
 
@@ -3797,7 +3798,7 @@ class TestCompositionStrategyValidation:
         }]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
-            yaml.dump(valid_pack_data, f)
+            yaml_dump(valid_pack_data, f)
         manifest = PresetManifest(manifest_path)
         assert manifest.templates[0]["strategy"] == "prepend"
 
@@ -3848,7 +3849,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "append-pack"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "templates").mkdir()
         (pack_dir / "templates" / "spec-template.md").write_text("## Appended Section\n")
 
@@ -3878,7 +3879,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "prepend-pack"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "templates").mkdir()
         (pack_dir / "templates" / "spec-template.md").write_text("## Security Header\n")
 
@@ -3908,7 +3909,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "wrap-pack"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "templates").mkdir()
         (pack_dir / "templates" / "spec-template.md").write_text(
             "# Wrapper Start\n\n{CORE_TEMPLATE}\n\n# Wrapper End\n"
@@ -3947,7 +3948,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "script-wrap"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "scripts").mkdir()
         (pack_dir / "scripts" / "test-script.sh").write_text(
             "#!/bin/bash\necho 'before'\n$CORE_SCRIPT\necho 'after'\n"
@@ -3979,7 +3980,7 @@ class TestResolveContent:
         pack_a_dir = temp_dir / "preset-a"
         pack_a_dir.mkdir()
         with open(pack_a_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_a_data, f)
+            yaml_dump(pack_a_data, f)
         (pack_a_dir / "templates").mkdir()
         (pack_a_dir / "templates" / "spec-template.md").write_text("## Security Header\n")
 
@@ -3997,7 +3998,7 @@ class TestResolveContent:
         pack_b_dir = temp_dir / "preset-b"
         pack_b_dir.mkdir()
         with open(pack_b_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_b_data, f)
+            yaml_dump(pack_b_data, f)
         (pack_b_dir / "templates").mkdir()
         (pack_b_dir / "templates" / "spec-template.md").write_text("## Compliance Footer\n")
 
@@ -4031,7 +4032,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "append-pack"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "templates").mkdir()
         (pack_dir / "templates" / "spec-template.md").write_text("## Appended\n")
 
@@ -4070,7 +4071,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "cmd-append"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "commands").mkdir()
         (pack_dir / "commands" / "speckit.plan.md").write_text("## Additional Instructions\n")
 
@@ -4106,7 +4107,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "fm-test"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "commands").mkdir()
         (pack_dir / "commands" / "speckit.check.md").write_text(
             "---\ndescription: Preset check override\n---\nPreset body content\n"
@@ -4141,7 +4142,7 @@ class TestResolveContent:
         pack_dir = temp_dir / "sep-test"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "templates").mkdir()
         (pack_dir / "templates" / "spec-template.md").write_text("appended")
 
@@ -4169,7 +4170,7 @@ class TestResolveContent:
         wrap_dir = temp_dir / "wrap-lo"
         wrap_dir.mkdir()
         with open(wrap_dir / "preset.yml", "w") as f:
-            yaml.dump(wrap_data, f)
+            yaml_dump(wrap_data, f)
         (wrap_dir / "templates").mkdir()
         # Intentionally missing {CORE_TEMPLATE} — would error if composition ran
         (wrap_dir / "templates" / "spec-template.md").write_text("wrapper without placeholder")
@@ -4190,7 +4191,7 @@ class TestResolveContent:
         rep_dir = temp_dir / "rep-hi"
         rep_dir.mkdir()
         with open(rep_dir / "preset.yml", "w") as f:
-            yaml.dump(rep_data, f)
+            yaml_dump(rep_data, f)
         (rep_dir / "templates").mkdir()
         (rep_dir / "templates" / "spec-template.md").write_text("# Replaced content\n")
 
@@ -4235,7 +4236,7 @@ class TestCollectAllLayers:
             p = temp_dir / pid
             p.mkdir()
             with open(p / "preset.yml", 'w') as f:
-                yaml.dump(d, f)
+                yaml_dump(d, f)
             (p / "templates").mkdir()
             (p / "templates" / "spec-template.md").write_text(f"# {pid}\n")
             manager.install_from_directory(p, "0.1.5", priority=prio)
@@ -4262,7 +4263,7 @@ class TestCollectAllLayers:
         pack_dir = temp_dir / "strat-pack"
         pack_dir.mkdir()
         with open(pack_dir / "preset.yml", 'w') as f:
-            yaml.dump(pack_data, f)
+            yaml_dump(pack_data, f)
         (pack_dir / "templates").mkdir()
         (pack_dir / "templates" / "spec-template.md").write_text("## Footer\n")
 
@@ -4308,7 +4309,7 @@ class TestRemoveReconciliation:
         lo_dir = temp_dir / "lo-preset"
         lo_dir.mkdir()
         with open(lo_dir / "preset.yml", "w") as f:
-            yaml.dump(lo_data, f)
+            yaml_dump(lo_data, f)
         (lo_dir / "commands").mkdir()
         (lo_dir / "commands" / "speckit.specify.md").write_text(
             "---\ndescription: lo\n---\nLo content\n"
@@ -4332,7 +4333,7 @@ class TestRemoveReconciliation:
         hi_dir = temp_dir / "hi-preset"
         hi_dir.mkdir()
         with open(hi_dir / "preset.yml", "w") as f:
-            yaml.dump(hi_data, f)
+            yaml_dump(hi_data, f)
         (hi_dir / "commands").mkdir()
         (hi_dir / "commands" / "speckit.specify.md").write_text(
             "---\ndescription: hi\n---\nHi content\n"
@@ -4383,7 +4384,7 @@ def _create_pack(temp_dir, valid_pack_data, pack_id, content,
     pack_dir = temp_dir / pack_id
     pack_dir.mkdir(exist_ok=True)
     with open(pack_dir / "preset.yml", 'w') as f:
-        yaml.dump(pack_data, f)
+        yaml_dump(pack_data, f)
 
     if template_type == "script":
         subdir = pack_dir / "scripts"
