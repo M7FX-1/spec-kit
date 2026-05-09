@@ -5,6 +5,7 @@ Shared infrastructure for registering commands with AI agents.
 Used by both the extension system and the preset system to write
 command files into agent-specific directories in the correct format.
 """
+from specify_cli.yaml_utils import yaml_safe_load, yaml_dump
 
 import os
 from pathlib import Path
@@ -80,7 +81,7 @@ class CommandRegistrar:
         body = content[end_marker + 3 :].strip()
 
         try:
-            frontmatter = yaml.safe_load(frontmatter_str) or {}
+            frontmatter = yaml_safe_load(frontmatter_str) or {}
         except yaml.YAMLError:
             frontmatter = {}
 
@@ -102,7 +103,7 @@ class CommandRegistrar:
         if not fm:
             return ""
 
-        yaml_str = yaml.dump(
+        yaml_str = yaml_dump(
             fm, default_flow_style=False, sort_keys=False, allow_unicode=True
         )
         return f"---\n{yaml_str}---\n"
