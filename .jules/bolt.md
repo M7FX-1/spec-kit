@@ -1,0 +1,3 @@
+## 2024-05-10 - PyYAML C Extensions Optimization
+**Learning:** PyYAML provides C extensions (`CSafeLoader`, `CSafeDumper`, `CDumper`) that significantly improve YAML serialization/deserialization performance compared to standard pure Python implementations. For tools dealing with extensive configuration, this is a substantial win.
+**Action:** Always check if a project relies heavily on `yaml.safe_load` or `yaml.safe_dump` and wrap them with try/except blocks to use the faster C versions (`CSafeLoader`, `CSafeDumper`) when available. Ensure shebangs and `__future__` imports remain correctly positioned when doing global file modifications.
