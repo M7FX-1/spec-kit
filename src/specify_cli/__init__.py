@@ -42,6 +42,17 @@ import yaml
 from pathlib import Path
 
 from packaging.version import InvalidVersion, Version
+
+import yaml
+
+try:
+    from yaml import CSafeLoader as _CSafeLoader, CSafeDumper as _CSafeDumper, CDumper as _CDumper
+    yaml.SafeLoader = _CSafeLoader
+    yaml.SafeDumper = _CSafeDumper
+    yaml.Dumper = _CDumper
+except ImportError:
+    pass
+
 from typing import Any, Optional
 
 import typer
