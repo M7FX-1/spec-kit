@@ -1,0 +1,3 @@
+## 2024-05-18 - Replacing yaml with C-based parser for faster loading
+**Learning:** PyYAML's default `SafeLoader` and `SafeDumper` are written in pure Python and can be quite slow, especially for parsing many or large YAML files (which this CLI does extensively for configuration, presets, workflows, and extensions). Modifying every PyYAML function call broke extensive test mocking.
+**Action:** The most effective and robust way to upgrade PyYAML performance codebase-wide without rewriting every test mock or relative import path is to transparently patch PyYAML's `SafeLoader`, `SafeDumper`, and `Dumper` inside `src/specify_cli/__init__.py`. This dynamically elevates performance immediately for all dependencies while remaining functionally identical.
