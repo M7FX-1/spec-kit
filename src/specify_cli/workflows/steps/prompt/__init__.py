@@ -53,9 +53,7 @@ class PromptStep(StepBase):
             model = evaluate_expression(model, context)
 
         # Attempt CLI dispatch
-        dispatch_result = self._try_dispatch(
-            prompt, integration, model, context
-        )
+        dispatch_result = self._try_dispatch(prompt, integration, model, context)
 
         output: dict[str, Any] = {
             "prompt": prompt,

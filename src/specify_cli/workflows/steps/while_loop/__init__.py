@@ -50,8 +50,7 @@ class WhileStep(StepBase):
         errors = super().validate(config)
         if "condition" not in config:
             errors.append(
-                f"While step {config.get('id', '?')!r} is missing "
-                f"'condition' field."
+                f"While step {config.get('id', '?')!r} is missing 'condition' field."
             )
         max_iter = config.get("max_iterations")
         if max_iter is not None:

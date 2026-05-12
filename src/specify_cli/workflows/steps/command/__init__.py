@@ -76,7 +76,8 @@ class CommandStep(StepBase):
                 return StepResult(
                     status=StepStatus.FAILED,
                     output=output,
-                    error=dispatch_result["stderr"] or f"Command exited with code {dispatch_result['exit_code']}",
+                    error=dispatch_result["stderr"]
+                    or f"Command exited with code {dispatch_result['exit_code']}",
                 )
             return StepResult(
                 status=StepStatus.COMPLETED,
