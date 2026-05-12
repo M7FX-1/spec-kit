@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from specify_cli.yaml_utils import yaml_safe_load, yaml_dump
 
 
 # ---------------------------------------------------------------------------
@@ -136,8 +137,7 @@ class WorkflowCatalog:
     """
 
     DEFAULT_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/"
-        "workflows/catalog.json"
+        "https://raw.githubusercontent.com/github/spec-kit/main/workflows/catalog.json"
     )
     COMMUNITY_CATALOG_URL = (
         "https://raw.githubusercontent.com/github/spec-kit/main/"
@@ -158,9 +158,7 @@ class WorkflowCatalog:
 
         parsed = urlparse(url)
         is_localhost = parsed.hostname in ("localhost", "127.0.0.1", "::1")
-        if parsed.scheme != "https" and not (
-            parsed.scheme == "http" and is_localhost
-        ):
+        if parsed.scheme != "https" and not (parsed.scheme == "http" and is_localhost):
             raise WorkflowValidationError(
                 f"Catalog URL must use HTTPS (got {parsed.scheme}://). "
                 "HTTP is only allowed for localhost."
@@ -177,7 +175,7 @@ class WorkflowCatalog:
         if not config_path.exists():
             return None
         try:
-            data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            data = yaml_safe_load(config_path.read_text(encoding="utf-8")) or {}
         except (yaml.YAMLError, OSError, UnicodeError) as exc:
             raise WorkflowValidationError(
                 f"Failed to read catalog config {config_path}: {exc}"
@@ -401,9 +399,7 @@ class WorkflowCatalog:
                         wf_data["_install_allowed"] = entry.install_allowed
                         merged[wf_id] = wf_data
         if fetch_errors == len(catalogs) and catalogs:
-            raise WorkflowCatalogError(
-                "All configured catalogs failed to fetch."
-            )
+            raise WorkflowCatalogError("All configured catalogs failed to fetch.")
         return merged
 
     # -- Public API -------------------------------------------------------
@@ -468,7 +464,7 @@ class WorkflowCatalog:
 
         data: dict[str, Any] = {"catalogs": []}
         if config_path.exists():
-            raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+            raw = yaml_safe_load(config_path.read_text(encoding="utf-8"))
             if not isinstance(raw, dict):
                 raise WorkflowValidationError(
                     "Catalog config file is corrupted (expected a mapping)."
@@ -477,15 +473,11 @@ class WorkflowCatalog:
 
         catalogs = data.get("catalogs", [])
         if not isinstance(catalogs, list):
-            raise WorkflowValidationError(
-                "Catalog config 'catalogs' must be a list."
-            )
+            raise WorkflowValidationError("Catalog config 'catalogs' must be a list.")
         # Check for duplicate URL (guard against non-dict entries)
         for cat in catalogs:
             if isinstance(cat, dict) and cat.get("url") == url:
-                raise WorkflowValidationError(
-                    f"Catalog URL already configured: {url}"
-                )
+                raise WorkflowValidationError(f"Catalog URL already configured: {url}")
 
         # Derive priority from the highest existing priority + 1
         max_priority = max(
@@ -505,7 +497,9 @@ class WorkflowCatalog:
 
         config_path.parent.mkdir(parents=True, exist_ok=True)
         with open(config_path, "w", encoding="utf-8") as f:
-            yaml.dump(data, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
+            yaml_dump(
+                data, f, default_flow_style=False, sort_keys=False, allow_unicode=True
+            )
 
     def remove_catalog(self, index: int) -> str:
         """Remove a catalog source by index (0-based). Returns the removed name."""
@@ -513,16 +507,14 @@ class WorkflowCatalog:
         if not config_path.exists():
             raise WorkflowValidationError("No catalog config file found.")
 
-        data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+        data = yaml_safe_load(config_path.read_text(encoding="utf-8")) or {}
         if not isinstance(data, dict):
             raise WorkflowValidationError(
                 "Catalog config file is corrupted (expected a mapping)."
             )
         catalogs = data.get("catalogs", [])
         if not isinstance(catalogs, list):
-            raise WorkflowValidationError(
-                "Catalog config 'catalogs' must be a list."
-            )
+            raise WorkflowValidationError("Catalog config 'catalogs' must be a list.")
 
         if index < 0 or index >= len(catalogs):
             raise WorkflowValidationError(
@@ -533,7 +525,9 @@ class WorkflowCatalog:
         data["catalogs"] = catalogs
 
         with open(config_path, "w", encoding="utf-8") as f:
-            yaml.dump(data, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
+            yaml_dump(
+                data, f, default_flow_style=False, sort_keys=False, allow_unicode=True
+            )
 
         if isinstance(removed, dict):
             return removed.get("name", f"catalog-{index + 1}")

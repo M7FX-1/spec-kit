@@ -19,6 +19,7 @@ from abc import ABC
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump
 
 if TYPE_CHECKING:
     from .manifest import IntegrationManifest
@@ -165,9 +166,7 @@ class IntegrationBase(ABC):
         prompt = self.build_command_invocation(command_name, args)
         # When streaming to the terminal, request text output so the
         # user sees readable output instead of raw JSONL events.
-        exec_args = self.build_exec_args(
-            prompt, model=model, output_json=not stream
-        )
+        exec_args = self.build_exec_args(prompt, model=model, output_json=not stream)
 
         if exec_args is None:
             msg = (
@@ -582,10 +581,9 @@ class IntegrationBase(ABC):
         # For .mdc files, treat Speckit-generated frontmatter-only content as empty
         if ctx_path.suffix == ".mdc":
             import re
+
             # Delete the file if only YAML frontmatter remains (no body content)
-            frontmatter_only = re.match(
-                r"^---\n.*?\n---\s*$", normalized, re.DOTALL
-            )
+            frontmatter_only = re.match(r"^---\n.*?\n---\s*$", normalized, re.DOTALL)
             if not normalized.strip() or frontmatter_only:
                 ctx_path.unlink()
                 return True
@@ -846,7 +844,10 @@ class MarkdownIntegration(IntegrationBase):
         for src_file in templates:
             raw = src_file.read_text(encoding="utf-8")
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             dst_name = self.command_filename(src_file.stem)
@@ -912,7 +913,7 @@ class TomlIntegration(IntegrationBase):
         if not frontmatter_text:
             return ""
         try:
-            frontmatter = yaml.safe_load(frontmatter_text) or {}
+            frontmatter = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return ""
 
@@ -1052,7 +1053,10 @@ class TomlIntegration(IntegrationBase):
             raw = src_file.read_text(encoding="utf-8")
             description = self._extract_description(raw)
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             _, body = self._split_frontmatter(processed)
@@ -1113,7 +1117,7 @@ class YamlIntegration(IntegrationBase):
 
         frontmatter_text = "".join(lines[1:frontmatter_end])
         try:
-            fm = yaml.safe_load(frontmatter_text) or {}
+            fm = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return {}
 
@@ -1159,10 +1163,9 @@ class YamlIntegration(IntegrationBase):
         """Render a YAML recipe file from title, description, and body.
 
         Produces a Goose-compatible recipe with a literal block scalar
-        for the prompt content.  Uses ``yaml.safe_dump()`` for the
+        for the prompt content.  Uses ``yaml_safe_dump()`` for the
         header fields to ensure proper escaping.
         """
-        import yaml
 
         header = {
             "version": "1.0.0",
@@ -1173,7 +1176,7 @@ class YamlIntegration(IntegrationBase):
             "activities": ["Spec-Driven Development"],
         }
 
-        header_yaml = yaml.safe_dump(
+        header_yaml = yaml_safe_dump(
             header,
             sort_keys=False,
             allow_unicode=True,
@@ -1235,7 +1238,10 @@ class YamlIntegration(IntegrationBase):
                 title = self._human_title(src_file.stem)
 
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             _, body = self._split_frontmatter(processed)
@@ -1385,7 +1391,7 @@ class SkillsIntegration(IntegrationBase):
                 parts = raw.split("---", 2)
                 if len(parts) >= 3:
                     try:
-                        fm = yaml.safe_load(parts[1])
+                        fm = yaml_safe_load(parts[1])
                         if isinstance(fm, dict):
                             frontmatter = fm
                     except yaml.YAMLError:
@@ -1393,7 +1399,10 @@ class SkillsIntegration(IntegrationBase):
 
             # Process body through the standard template pipeline
             processed_body = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             # Strip the processed frontmatter — we rebuild it for skills.
@@ -1413,7 +1422,7 @@ class SkillsIntegration(IntegrationBase):
 
             # Build SKILL.md with manually formatted frontmatter to match
             # the release packaging script output exactly (double-quoted
-            # values, no yaml.safe_dump quoting differences).
+            # values, no yaml_safe_dump quoting differences).
             def _quote(v: str) -> str:
                 escaped = v.replace("\\", "\\\\").replace('"', '\\"')
                 return f'"{escaped}"'

@@ -14,7 +14,6 @@ if TYPE_CHECKING:
     from ..manifest import IntegrationManifest
 
 
-
 class AgyIntegration(SkillsIntegration):
     """Integration for Antigravity IDE."""
 
@@ -49,4 +48,6 @@ class AgyIntegration(SkillsIntegration):
             fg="yellow",
             err=True,
         )
-        return super().setup(project_root, manifest, parsed_options=parsed_options, **opts)
+        return super().setup(
+            project_root, manifest, parsed_options=parsed_options, **opts
+        )
