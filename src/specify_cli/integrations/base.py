@@ -14,6 +14,7 @@ Provides:
 from __future__ import annotations
 
 import re
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump
 import shutil
 from abc import ABC
 from dataclasses import dataclass
@@ -912,7 +913,7 @@ class TomlIntegration(IntegrationBase):
         if not frontmatter_text:
             return ""
         try:
-            frontmatter = yaml.safe_load(frontmatter_text) or {}
+            frontmatter = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return ""
 
@@ -1113,7 +1114,7 @@ class YamlIntegration(IntegrationBase):
 
         frontmatter_text = "".join(lines[1:frontmatter_end])
         try:
-            fm = yaml.safe_load(frontmatter_text) or {}
+            fm = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return {}
 
@@ -1159,10 +1160,9 @@ class YamlIntegration(IntegrationBase):
         """Render a YAML recipe file from title, description, and body.
 
         Produces a Goose-compatible recipe with a literal block scalar
-        for the prompt content.  Uses ``yaml.safe_dump()`` for the
+        for the prompt content.  Uses ``yaml_safe_dump()`` for the
         header fields to ensure proper escaping.
         """
-        import yaml
 
         header = {
             "version": "1.0.0",
@@ -1173,7 +1173,7 @@ class YamlIntegration(IntegrationBase):
             "activities": ["Spec-Driven Development"],
         }
 
-        header_yaml = yaml.safe_dump(
+        header_yaml = yaml_safe_dump(
             header,
             sort_keys=False,
             allow_unicode=True,
@@ -1385,7 +1385,7 @@ class SkillsIntegration(IntegrationBase):
                 parts = raw.split("---", 2)
                 if len(parts) >= 3:
                     try:
-                        fm = yaml.safe_load(parts[1])
+                        fm = yaml_safe_load(parts[1])
                         if isinstance(fm, dict):
                             frontmatter = fm
                     except yaml.YAMLError:
