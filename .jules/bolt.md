@@ -1,0 +1,3 @@
+## 2025-03-08 - [YAML Parsing Optimization]
+**Learning:** PyYAML's default `yaml.safe_load` and `yaml.safe_dump` use a pure Python implementation which is significantly slower than the C-based alternatives `CSafeLoader` and `CSafeDumper`. When parsing a lot of YAML files (e.g. for presets, workflows, extensions, integrations), this can cause significant startup delays or sluggishness in CLI operations.
+**Action:** Always import custom `yaml_safe_load`, `yaml_safe_dump`, and `yaml_dump` from `specify_cli.yaml_utils` and use them instead of the standard library functions. They fall back to pure python if the C implementations aren't available, providing identical functionality but a ~10x speed boost when C extensions are compiled.
