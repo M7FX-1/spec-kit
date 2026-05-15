@@ -1,0 +1,3 @@
+## 2024-05-15 - [Faster YAML loading and dumping via libyaml]
+**Learning:** PyYAML provides a `CSafeLoader` and `CSafeDumper` which leverages a C extension (libyaml) for significantly faster parsing and serializing of YAML data. This makes loading config files, presets, catalogs, and other metadata much more efficient in CLI workflows.
+**Action:** Created `src/specify_cli/yaml_utils.py` to transparently fall back to pure-Python loaders/dumpers if the C extensions are not available (e.g. some minimalist builds/environments), then updated all imports and `yaml.safe_load` / `yaml.safe_dump` occurrences across the project to use these utility functions.
