@@ -19,6 +19,7 @@ from abc import ABC
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from specify_cli.yaml_utils import yaml_safe_load, yaml_safe_dump
 
 if TYPE_CHECKING:
     from .manifest import IntegrationManifest
@@ -912,7 +913,7 @@ class TomlIntegration(IntegrationBase):
         if not frontmatter_text:
             return ""
         try:
-            frontmatter = yaml.safe_load(frontmatter_text) or {}
+            frontmatter = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return ""
 
@@ -1113,7 +1114,7 @@ class YamlIntegration(IntegrationBase):
 
         frontmatter_text = "".join(lines[1:frontmatter_end])
         try:
-            fm = yaml.safe_load(frontmatter_text) or {}
+            fm = yaml_safe_load(frontmatter_text) or {}
         except yaml.YAMLError:
             return {}
 
@@ -1159,10 +1160,9 @@ class YamlIntegration(IntegrationBase):
         """Render a YAML recipe file from title, description, and body.
 
         Produces a Goose-compatible recipe with a literal block scalar
-        for the prompt content.  Uses ``yaml.safe_dump()`` for the
+        for the prompt content.  Uses ``yaml_safe_dump()`` for the
         header fields to ensure proper escaping.
         """
-        import yaml
 
         header = {
             "version": "1.0.0",
@@ -1173,7 +1173,7 @@ class YamlIntegration(IntegrationBase):
             "activities": ["Spec-Driven Development"],
         }
 
-        header_yaml = yaml.safe_dump(
+        header_yaml = yaml_safe_dump(
             header,
             sort_keys=False,
             allow_unicode=True,
@@ -1385,7 +1385,7 @@ class SkillsIntegration(IntegrationBase):
                 parts = raw.split("---", 2)
                 if len(parts) >= 3:
                     try:
-                        fm = yaml.safe_load(parts[1])
+                        fm = yaml_safe_load(parts[1])
                         if isinstance(fm, dict):
                             frontmatter = fm
                     except yaml.YAMLError:
@@ -1413,7 +1413,7 @@ class SkillsIntegration(IntegrationBase):
 
             # Build SKILL.md with manually formatted frontmatter to match
             # the release packaging script output exactly (double-quoted
-            # values, no yaml.safe_dump quoting differences).
+            # values, no yaml_safe_dump quoting differences).
             def _quote(v: str) -> str:
                 escaped = v.replace("\\", "\\\\").replace('"', '\\"')
                 return f'"{escaped}"'
