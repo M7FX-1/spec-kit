@@ -2638,22 +2638,3 @@ class HookExecutor:
                     hook["enabled"] = True
 
         self.save_project_config(config)
-
-    def disable_hooks(self, extension_id: str):
-        """Disable all hooks for an extension.
-
-        Args:
-            extension_id: Extension ID
-        """
-        config = self.get_project_config()
-
-        if "hooks" not in config:
-            return
-
-        # Disable all hooks for this extension
-        for hook_name in config["hooks"]:
-            for hook in config["hooks"][hook_name]:
-                if hook.get("extension") == extension_id:
-                    hook["enabled"] = False
-
-        self.save_project_config(config)
