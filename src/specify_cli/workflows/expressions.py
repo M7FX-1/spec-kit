@@ -12,6 +12,7 @@ from typing import Any
 
 # -- Custom filters -------------------------------------------------------
 
+
 def _filter_default(value: Any, default_value: Any = "") -> Any:
     """Return *default_value* when *value* is ``None`` or empty string."""
     if value is None or value == "":
@@ -214,7 +215,9 @@ def _evaluate_simple_expression(expr: str, namespace: dict[str, Any]) -> Any:
         inner = expr[1:-1].strip()
         if not inner:
             return []
-        items = [_evaluate_simple_expression(i.strip(), namespace) for i in inner.split(",")]
+        items = [
+            _evaluate_simple_expression(i.strip(), namespace) for i in inner.split(",")
+        ]
         return items
 
     # Variable reference (dot-path)

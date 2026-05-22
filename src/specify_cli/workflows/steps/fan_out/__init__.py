@@ -42,8 +42,7 @@ class FanOutStep(StepBase):
         errors = super().validate(config)
         if "items" not in config:
             errors.append(
-                f"Fan-out step {config.get('id', '?')!r} is missing "
-                f"'items' field."
+                f"Fan-out step {config.get('id', '?')!r} is missing 'items' field."
             )
         if "step" not in config:
             errors.append(

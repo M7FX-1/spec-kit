@@ -46,8 +46,7 @@ class SwitchStep(StepBase):
         errors = super().validate(config)
         if "expression" not in config:
             errors.append(
-                f"Switch step {config.get('id', '?')!r} is missing "
-                f"'expression' field."
+                f"Switch step {config.get('id', '?')!r} is missing 'expression' field."
             )
         cases = config.get("cases", {})
         if not isinstance(cases, dict):
