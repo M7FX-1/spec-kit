@@ -40,6 +40,7 @@ def get_step_type(type_key: str) -> StepBase | None:
 
 # -- Register built-in step types ----------------------------------------
 
+
 def _register_builtin_steps() -> None:
     """Register all built-in step types."""
     from .steps.command import CommandStep
