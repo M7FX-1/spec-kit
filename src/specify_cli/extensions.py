@@ -12,7 +12,6 @@ import os
 import tempfile
 import zipfile
 import shutil
-import copy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Dict, List, Any, Callable, Set
@@ -25,6 +24,13 @@ import yaml
 from packaging import version as pkg_version
 from .yaml_utils import yaml_safe_load, yaml_safe_dump, yaml_dump
 from packaging.specifiers import SpecifierSet, InvalidSpecifier
+
+
+def _fast_deepcopy(obj: Any) -> Any:
+    """Fast deepcopy for JSON-serializable objects."""
+    import json
+    return json.loads(json.dumps(obj))
+
 
 _FALLBACK_CORE_COMMAND_NAMES = frozenset({
     "analyze",
@@ -416,7 +422,7 @@ class ExtensionRegistry:
             metadata: Extension metadata (version, source, etc.)
         """
         self.data["extensions"][extension_id] = {
-            **copy.deepcopy(metadata),
+            **_fast_deepcopy(metadata),
             "installed_at": datetime.now(timezone.utc).isoformat()
         }
         self._save()
@@ -448,7 +454,7 @@ class ExtensionRegistry:
         if not isinstance(existing, dict):
             existing = {}
         # Merge: existing fields preserved, new fields override (deep copy to prevent caller mutation)
-        merged = {**existing, **copy.deepcopy(metadata)}
+        merged = {**existing, **_fast_deepcopy(metadata)}
         # Always preserve original installed_at based on key existence, not truthiness,
         # to handle cases where the field exists but may be falsy (legacy/corruption)
         if "installed_at" in existing:
@@ -478,7 +484,7 @@ class ExtensionRegistry:
         # Ensure extensions dict exists (handle corrupted registry)
         if not isinstance(self.data.get("extensions"), dict):
             self.data["extensions"] = {}
-        self.data["extensions"][extension_id] = copy.deepcopy(metadata)
+        self.data["extensions"][extension_id] = _fast_deepcopy(metadata)
         self._save()
 
     def remove(self, extension_id: str):
@@ -513,7 +519,7 @@ class ExtensionRegistry:
         # Return None for missing or corrupted (non-dict) entries
         if entry is None or not isinstance(entry, dict):
             return None
-        return copy.deepcopy(entry)
+        return _fast_deepcopy(entry)
 
     def list(self) -> Dict[str, dict]:
         """Get all installed extensions with valid metadata.
@@ -529,7 +535,7 @@ class ExtensionRegistry:
             return {}
         # Filter to only valid dict entries to match type contract
         return {
-            ext_id: copy.deepcopy(meta)
+            ext_id: _fast_deepcopy(meta)
             for ext_id, meta in extensions.items()
             if isinstance(meta, dict)
         }
@@ -586,7 +592,7 @@ class ExtensionRegistry:
             # Skip disabled extensions unless explicitly requested
             if not include_disabled and not meta.get("enabled", True):
                 continue
-            metadata_copy = copy.deepcopy(meta)
+            metadata_copy = _fast_deepcopy(meta)
             metadata_copy["priority"] = normalize_priority(metadata_copy.get("priority", 10))
             sortable_extensions.append((ext_id, metadata_copy))
         return sorted(

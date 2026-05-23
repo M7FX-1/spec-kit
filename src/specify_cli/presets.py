@@ -7,7 +7,6 @@ Presets are self-contained, versioned collections of templates
 customize the Spec-Driven Development workflow.
 """
 
-import copy
 import json
 import hashlib
 import os
@@ -30,6 +29,11 @@ from specify_cli.yaml_utils import yaml_safe_dump, yaml_safe_load
 from packaging.specifiers import SpecifierSet, InvalidSpecifier
 
 from .extensions import ExtensionRegistry, normalize_priority
+
+
+def _fast_deepcopy(obj: Any) -> Any:
+    """Fast deepcopy for JSON-serializable objects."""
+    return json.loads(json.dumps(obj))
 
 
 def _substitute_core_template(
@@ -352,7 +356,7 @@ class PresetRegistry:
             metadata: Pack metadata (version, source, etc.)
         """
         self.data["presets"][pack_id] = {
-            **copy.deepcopy(metadata),
+            **_fast_deepcopy(metadata),
             "installed_at": datetime.now(timezone.utc).isoformat()
         }
         self._save()
@@ -392,7 +396,7 @@ class PresetRegistry:
         if not isinstance(existing, dict):
             existing = {}
         # Merge: existing fields preserved, new fields override (deep copy to prevent caller mutation)
-        merged = {**existing, **copy.deepcopy(updates)}
+        merged = {**existing, **_fast_deepcopy(updates)}
         # Always preserve original installed_at based on key existence, not truthiness,
         # to handle cases where the field exists but may be falsy (legacy/corruption)
         if "installed_at" in existing:
@@ -422,7 +426,7 @@ class PresetRegistry:
         # Ensure presets dict exists (handle corrupted registry)
         if not isinstance(self.data.get("presets"), dict):
             self.data["presets"] = {}
-        self.data["presets"][pack_id] = copy.deepcopy(metadata)
+        self.data["presets"][pack_id] = _fast_deepcopy(metadata)
         self._save()
 
     def get(self, pack_id: str) -> Optional[dict]:
@@ -444,7 +448,7 @@ class PresetRegistry:
         # Return None for missing or corrupted (non-dict) entries
         if entry is None or not isinstance(entry, dict):
             return None
-        return copy.deepcopy(entry)
+        return _fast_deepcopy(entry)
 
     def list(self) -> Dict[str, dict]:
         """Get all installed presets with valid metadata.
@@ -460,7 +464,7 @@ class PresetRegistry:
             return {}
         # Filter to only valid dict entries to match type contract
         return {
-            pack_id: copy.deepcopy(meta)
+            pack_id: _fast_deepcopy(meta)
             for pack_id, meta in packs.items()
             if isinstance(meta, dict)
         }
@@ -503,7 +507,7 @@ class PresetRegistry:
             # Skip disabled presets unless explicitly requested
             if not include_disabled and not meta.get("enabled", True):
                 continue
-            metadata_copy = copy.deepcopy(meta)
+            metadata_copy = _fast_deepcopy(meta)
             metadata_copy["priority"] = normalize_priority(metadata_copy.get("priority", 10))
             sortable_packs.append((pack_id, metadata_copy))
         return sorted(
