@@ -528,8 +528,13 @@ def handle_vscode_settings(sub_item, dest_file, rel_path, verbose=False, tracker
 
     try:
         with open(sub_item, 'r', encoding='utf-8') as f:
-            # json5 natively supports comments and trailing commas (JSONC)
-            new_settings = json5.load(f)
+            # Performance optimization: try standard json first, fallback to json5
+            # standard json is significantly faster but doesn't support JSONC
+            try:
+                new_settings = json.load(f)
+            except json.JSONDecodeError:
+                f.seek(0)
+                new_settings = json5.load(f)
 
         if dest_file.exists():
             merged = merge_json_files(dest_file, new_settings, verbose=verbose and not tracker)
@@ -573,9 +578,12 @@ def merge_json_files(existing_path: Path, new_content: Any, verbose: bool = Fals
     if exists:
         try:
             with open(existing_path, 'r', encoding='utf-8') as f:
-                # Handle comments (JSONC) natively with json5
-                # Note: json5 handles BOM automatically
-                existing_content = json5.load(f)
+                # Performance optimization: try standard json first, fallback to json5
+                try:
+                    existing_content = json.load(f)
+                except json.JSONDecodeError:
+                    f.seek(0)
+                    existing_content = json5.load(f)
         except FileNotFoundError:
             # Handle race condition where file is deleted after exists() check
             exists = False
