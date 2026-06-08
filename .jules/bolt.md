@@ -1,3 +1,6 @@
 ## 2024-05-19 - Fast YAML Loading using C Extensions in PyYAML
 **Learning:** PyYAML's default `safe_load` and `safe_dump` are written in pure Python. When the `libyaml` C library is available, PyYAML provides `CSafeLoader` and `CSafeDumper` which offer significantly faster YAML parsing and serialization. This is a critical performance detail in IO-bound CLI tools that heavily rely on parsing configuration files and manifests (like Spec Kit).
 **Action:** Created `src/specify_cli/yaml_utils.py` to transparently select the fastest available YAML loaders and dumpers, gracefully falling back to pure Python if C extensions are unavailable. Always use these custom utility functions over `yaml.safe_load`/`yaml.safe_dump` directly.
+## 2024-06-08 - Optimizing JSON vs JSON5 Loading
+**Learning:** `json5` is significantly slower than standard `json` for parsing files. While `json5` is useful for reading files with JSONC features like comments or trailing commas, paying the cost for standard JSON files is inefficient.
+**Action:** When a file might contain JSONC features, use a try-except block to attempt `json.load()` first, and fall back to `json5.load()` upon catching a `json.JSONDecodeError`. Remember to reset the file pointer (`f.seek(0)`) before the fallback.
