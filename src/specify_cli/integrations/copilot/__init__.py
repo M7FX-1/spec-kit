@@ -270,7 +270,7 @@ class CopilotIntegration(IntegrationBase):
                     val = stripped.split(":", 1)[1].strip().strip('"').strip("'")
                     # Convert speckit-plan → speckit.plan
                     if val.startswith("speckit-"):
-                        skill_name = "speckit." + val[len("speckit-"):]
+                        skill_name = "speckit." + val[len("speckit-") :]
                     else:
                         skill_name = val
 
@@ -354,7 +354,10 @@ class CopilotIntegration(IntegrationBase):
         for src_file in templates:
             raw = src_file.read_text(encoding="utf-8")
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             dst_name = self.command_filename(src_file.stem)
@@ -452,12 +455,14 @@ class CopilotIntegration(IntegrationBase):
             # Skip merge to preserve the user's settings, but show
             # what they should add manually.
             import logging
+
             template_content = src.read_text(encoding="utf-8")
             logging.getLogger(__name__).warning(
                 "Could not parse %s (may contain JSONC comments). "
                 "Skipping settings merge to preserve existing file.\n"
                 "Please add the following settings manually:\n%s",
-                dst, template_content,
+                dst,
+                template_content,
             )
             return
 
@@ -465,6 +470,7 @@ class CopilotIntegration(IntegrationBase):
 
         if not isinstance(existing, dict) or not isinstance(new_settings, dict):
             import logging
+
             logging.getLogger(__name__).warning(
                 "Skipping settings merge: %s or template is not a JSON object.", dst
             )
@@ -484,6 +490,4 @@ class CopilotIntegration(IntegrationBase):
         if not changed:
             return
 
-        dst.write_text(
-            json.dumps(existing, indent=4) + "\n", encoding="utf-8"
-        )
+        dst.write_text(json.dumps(existing, indent=4) + "\n", encoding="utf-8")

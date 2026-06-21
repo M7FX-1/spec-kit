@@ -28,6 +28,7 @@ from ..yaml_utils import yaml_safe_load
 # Errors
 # ---------------------------------------------------------------------------
 
+
 class IntegrationCatalogError(Exception):
     """Raised when a catalog operation fails."""
 
@@ -39,6 +40,7 @@ class IntegrationDescriptorError(Exception):
 # ---------------------------------------------------------------------------
 # IntegrationCatalogEntry
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class IntegrationCatalogEntry:
@@ -55,15 +57,12 @@ class IntegrationCatalogEntry:
 # IntegrationCatalog
 # ---------------------------------------------------------------------------
 
+
 class IntegrationCatalog:
     """Manages integration catalog fetching, caching, and searching."""
 
-    DEFAULT_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.json"
-    )
-    COMMUNITY_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.community.json"
-    )
+    DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.json"
+    COMMUNITY_CATALOG_URL = "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.community.json"
     CACHE_DURATION = 3600  # 1 hour
 
     def __init__(self, project_root: Path) -> None:
@@ -249,7 +248,15 @@ class IntegrationCatalog:
                 age = (datetime.now(timezone.utc) - cached_at).total_seconds()
                 if age < self.CACHE_DURATION:
                     return json.loads(cache_file.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, ValueError, KeyError, TypeError, AttributeError, OSError, UnicodeError):
+            except (
+                json.JSONDecodeError,
+                ValueError,
+                KeyError,
+                TypeError,
+                AttributeError,
+                OSError,
+                UnicodeError,
+            ):
                 # Cache is invalid or stale metadata; delete and refetch from source.
                 try:
                     cache_file.unlink(missing_ok=True)
@@ -283,7 +290,9 @@ class IntegrationCatalog:
 
             try:
                 self.cache_dir.mkdir(parents=True, exist_ok=True)
-                cache_file.write_text(json.dumps(catalog_data, indent=2), encoding="utf-8")
+                cache_file.write_text(
+                    json.dumps(catalog_data, indent=2), encoding="utf-8"
+                )
                 cache_meta.write_text(
                     json.dumps(
                         {
@@ -346,9 +355,7 @@ class IntegrationCatalog:
                     }
 
         if not any_success and active:
-            raise IntegrationCatalogError(
-                "Failed to fetch any integration catalog"
-            )
+            raise IntegrationCatalogError("Failed to fetch any integration catalog")
 
         return list(merged.values())
 
@@ -371,7 +378,9 @@ class IntegrationCatalog:
             if tag:
                 raw_tags = item.get("tags", [])
                 tags_list = raw_tags if isinstance(raw_tags, list) else []
-                if tag.lower() not in [t.lower() for t in tags_list if isinstance(t, str)]:
+                if tag.lower() not in [
+                    t.lower() for t in tags_list if isinstance(t, str)
+                ]:
                     continue
             if query:
                 raw_tags = item.get("tags", [])
@@ -392,9 +401,7 @@ class IntegrationCatalog:
             results.append(item)
         return results
 
-    def get_integration_info(
-        self, integration_id: str
-    ) -> Optional[Dict[str, Any]]:
+    def get_integration_info(self, integration_id: str) -> Optional[Dict[str, Any]]:
         """Return catalog metadata for a single integration, or None."""
         for item in self._get_merged_integrations():
             if item["id"] == integration_id:
@@ -414,6 +421,7 @@ class IntegrationCatalog:
 # ---------------------------------------------------------------------------
 # IntegrationDescriptor  (integration.yml)
 # ---------------------------------------------------------------------------
+
 
 class IntegrationDescriptor:
     """Loads and validates an ``integration.yml`` descriptor.
@@ -455,9 +463,7 @@ class IntegrationDescriptor:
         except FileNotFoundError:
             raise IntegrationDescriptorError(f"Descriptor not found: {path}")
         except (OSError, UnicodeError) as exc:
-            raise IntegrationDescriptorError(
-                f"Unable to read descriptor {path}: {exc}"
-            )
+            raise IntegrationDescriptorError(f"Unable to read descriptor {path}: {exc}")
 
     # -- Validation -------------------------------------------------------
 
@@ -468,9 +474,7 @@ class IntegrationDescriptor:
             )
         for field in self.REQUIRED_TOP_LEVEL:
             if field not in self.data:
-                raise IntegrationDescriptorError(
-                    f"Missing required field: {field}"
-                )
+                raise IntegrationDescriptorError(f"Missing required field: {field}")
 
         if self.data["schema_version"] != self.SCHEMA_VERSION:
             raise IntegrationDescriptorError(
@@ -480,14 +484,10 @@ class IntegrationDescriptor:
 
         integ = self.data["integration"]
         if not isinstance(integ, dict):
-            raise IntegrationDescriptorError(
-                "'integration' must be a mapping"
-            )
+            raise IntegrationDescriptorError("'integration' must be a mapping")
         for field in ("id", "name", "version", "description"):
             if field not in integ:
-                raise IntegrationDescriptorError(
-                    f"Missing integration.{field}"
-                )
+                raise IntegrationDescriptorError(f"Missing integration.{field}")
             if not isinstance(integ[field], str):
                 raise IntegrationDescriptorError(
                     f"integration.{field} must be a string, got {type(integ[field]).__name__}"
@@ -502,29 +502,24 @@ class IntegrationDescriptor:
         try:
             pkg_version.Version(integ["version"])
         except (pkg_version.InvalidVersion, TypeError):
-            raise IntegrationDescriptorError(
-                f"Invalid version '{integ['version']}'"
-            )
+            raise IntegrationDescriptorError(f"Invalid version '{integ['version']}'")
 
         requires = self.data["requires"]
         if not isinstance(requires, dict):
-            raise IntegrationDescriptorError(
-                "'requires' must be a mapping"
-            )
+            raise IntegrationDescriptorError("'requires' must be a mapping")
         if "speckit_version" not in requires:
-            raise IntegrationDescriptorError(
-                "Missing requires.speckit_version"
-            )
-        if not isinstance(requires["speckit_version"], str) or not requires["speckit_version"].strip():
+            raise IntegrationDescriptorError("Missing requires.speckit_version")
+        if (
+            not isinstance(requires["speckit_version"], str)
+            or not requires["speckit_version"].strip()
+        ):
             raise IntegrationDescriptorError(
                 "requires.speckit_version must be a non-empty string"
             )
         tools = requires.get("tools")
         if tools is not None:
             if not isinstance(tools, list):
-                raise IntegrationDescriptorError(
-                    "requires.tools must be a list"
-                )
+                raise IntegrationDescriptorError("requires.tools must be a list")
             for tool in tools:
                 if not isinstance(tool, dict):
                     raise IntegrationDescriptorError(
@@ -538,9 +533,7 @@ class IntegrationDescriptor:
 
         provides = self.data["provides"]
         if not isinstance(provides, dict):
-            raise IntegrationDescriptorError(
-                "'provides' must be a mapping"
-            )
+            raise IntegrationDescriptorError("'provides' must be a mapping")
         commands = provides.get("commands", [])
         scripts = provides.get("scripts", [])
         if "commands" in provides and not isinstance(commands, list):
@@ -557,9 +550,7 @@ class IntegrationDescriptor:
             )
         for cmd in commands:
             if not isinstance(cmd, dict):
-                raise IntegrationDescriptorError(
-                    "Each command entry must be a mapping"
-                )
+                raise IntegrationDescriptorError("Each command entry must be a mapping")
             if "name" not in cmd or "file" not in cmd:
                 raise IntegrationDescriptorError(
                     "Command entry missing 'name' or 'file'"
@@ -574,7 +565,12 @@ class IntegrationDescriptor:
                 raise IntegrationDescriptorError(
                     "Command entry 'file' must be a non-empty string"
                 )
-            if os.path.isabs(cmd_file) or ".." in Path(cmd_file).parts or Path(cmd_file).drive or Path(cmd_file).anchor:
+            if (
+                os.path.isabs(cmd_file)
+                or ".." in Path(cmd_file).parts
+                or Path(cmd_file).drive
+                or Path(cmd_file).anchor
+            ):
                 raise IntegrationDescriptorError(
                     f"Command entry 'file' must be a relative path without '..': {cmd_file}"
                 )
@@ -583,7 +579,12 @@ class IntegrationDescriptor:
                 raise IntegrationDescriptorError(
                     "Script entry must be a non-empty string"
                 )
-            if os.path.isabs(script_entry) or ".." in Path(script_entry).parts or Path(script_entry).drive or Path(script_entry).anchor:
+            if (
+                os.path.isabs(script_entry)
+                or ".." in Path(script_entry).parts
+                or Path(script_entry).drive
+                or Path(script_entry).anchor
+            ):
                 raise IntegrationDescriptorError(
                     f"Script entry must be a relative path without '..': {script_entry}"
                 )

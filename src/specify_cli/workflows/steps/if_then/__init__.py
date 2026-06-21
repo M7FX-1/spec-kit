@@ -39,9 +39,7 @@ class IfThenStep(StepBase):
                 f"If step {config.get('id', '?')!r} is missing 'condition' field."
             )
         if "then" not in config:
-            errors.append(
-                f"If step {config.get('id', '?')!r} is missing 'then' field."
-            )
+            errors.append(f"If step {config.get('id', '?')!r} is missing 'then' field.")
         then_branch = config.get("then", [])
         if not isinstance(then_branch, list):
             errors.append(
