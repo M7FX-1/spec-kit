@@ -165,9 +165,7 @@ class IntegrationBase(ABC):
         prompt = self.build_command_invocation(command_name, args)
         # When streaming to the terminal, request text output so the
         # user sees readable output instead of raw JSONL events.
-        exec_args = self.build_exec_args(
-            prompt, model=model, output_json=not stream
-        )
+        exec_args = self.build_exec_args(prompt, model=model, output_json=not stream)
 
         if exec_args is None:
             msg = (
@@ -582,10 +580,9 @@ class IntegrationBase(ABC):
         # For .mdc files, treat Speckit-generated frontmatter-only content as empty
         if ctx_path.suffix == ".mdc":
             import re
+
             # Delete the file if only YAML frontmatter remains (no body content)
-            frontmatter_only = re.match(
-                r"^---\n.*?\n---\s*$", normalized, re.DOTALL
-            )
+            frontmatter_only = re.match(r"^---\n.*?\n---\s*$", normalized, re.DOTALL)
             if not normalized.strip() or frontmatter_only:
                 ctx_path.unlink()
                 return True
@@ -846,7 +843,10 @@ class MarkdownIntegration(IntegrationBase):
         for src_file in templates:
             raw = src_file.read_text(encoding="utf-8")
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             dst_name = self.command_filename(src_file.stem)
@@ -1053,7 +1053,10 @@ class TomlIntegration(IntegrationBase):
             raw = src_file.read_text(encoding="utf-8")
             description = self._extract_description(raw)
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             _, body = self._split_frontmatter(processed)
@@ -1237,7 +1240,10 @@ class YamlIntegration(IntegrationBase):
                 title = self._human_title(src_file.stem)
 
             processed = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             _, body = self._split_frontmatter(processed)
@@ -1396,7 +1402,10 @@ class SkillsIntegration(IntegrationBase):
 
             # Process body through the standard template pipeline
             processed_body = self.process_template(
-                raw, self.key, script_type, arg_placeholder,
+                raw,
+                self.key,
+                script_type,
+                arg_placeholder,
                 context_file=self.context_file or "",
             )
             # Strip the processed frontmatter — we rebuild it for skills.

@@ -43,8 +43,7 @@ class DoWhileStep(StepBase):
         errors = super().validate(config)
         if "condition" not in config:
             errors.append(
-                f"Do-while step {config.get('id', '?')!r} is missing "
-                f"'condition' field."
+                f"Do-while step {config.get('id', '?')!r} is missing 'condition' field."
             )
         max_iter = config.get("max_iterations")
         if max_iter is not None:
